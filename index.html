@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeMonitor Pro - Edición Especial</title>
+    <style>
+        :root {
+            --neon-green: #03ff46;
+            --heart-red: #ff4d6d;
+            --fire-orange: #ff8c00;
+            --medical-blue: #0056b3;
+            --bg-black: #0a0a0a;
+        }
+
+        body {
+            background-color: var(--bg-black);
+            color: var(--neon-green);
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            background-image: 
+                linear-gradient(rgba(0, 255, 70, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 70, 0.1) 1px, transparent 1px);
+            background-size: 25px 25px;
+        }
+
+        .monitor-container {
+            width: 90%;
+            max-width: 850px;
+            height: 480px;
+            border: 8px solid #333;
+            background: rgba(0, 0, 0, 0.95);
+            border-radius: 15px;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            padding: 25px;
+            gap: 20px;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 0 50px rgba(0,0,0,1);
+        }
+
+        /* Pantalla EKG */
+        .ekg-screen {
+            border: 2px solid #222;
+            background: #000;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+        }
+
+        #pulse-path {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: moveLine 3s linear infinite;
+        }
+
+        @keyframes moveLine { to { stroke-dashoffset: 0; } }
+
+        /* Panel de Stats */
+        .stats-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-left: 2px solid #222;
+        }
+
+        .value { font-size: 4.5rem; font-weight: bold; transition: 0.3s; }
+        
+        .heart-icon {
+            font-size: 65px;
+            color: var(--heart-red);
+            animation: pulse 0.8s infinite;
+            text-shadow: 0 0 20px var(--heart-red);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            15% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        .btn-inject {
+            grid-column: 1 / span 2;
+            background: transparent;
+            border: 2px solid var(--neon-green);
+            color: var(--neon-green);
+            padding: 15px;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: 0.3s;
+        }
+
+        .btn-inject:hover {
+            background: var(--neon-green);
+            color: black;
+            box-shadow: 0 0 20px var(--neon-green);
+        }
+
+        /* --- EFECTO FOTOS EN LLAMAS --- */
+        .falling-photo {
+            position: absolute;
+            top: -350px;
+            width: 170px;
+            height: 230px;
+            border: 5px solid white;
+            object-fit: cover;
+            border-radius: 8px;
+            z-index: 5;
+            /* Resplandor de fuego */
+            box-shadow: 
+                0 0 15px #fff,
+                0 -10px 25px var(--fire-orange),
+                0 -20px 35px var(--heart-red);
+        }
+
+        @keyframes fireFall {
+            0% { top: -350px; transform: rotate(-10deg); opacity: 1; }
+            100% { top: 110vh; transform: rotate(20deg); opacity: 0.8; }
+        }
+
+        /* --- DISEÑO DE LA CARTA PRO --- */
+        #receta {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+        }
+
+        .hoja-enfermeria {
+            background: #fdfdfd;
+            color: #222;
+            padding: 35px;
+            width: 360px;
+            min-height: 480px;
+            border-radius: 2px;
+            box-shadow: 10px 10px 40px rgba(0,0,0,0.6);
+            border-left: 15px solid var(--medical-blue);
+            position: relative;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background-image: radial-gradient(#d1d1d1 0.5px, transparent 0.5px);
+            background-size: 20px 20px; /* Puntos de fondo */
+        }
+
+        .header-carta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #666;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .titulo-carta {
+            text-align: center;
+            color: var(--medical-blue);
+            font-size: 1.3rem;
+            text-decoration: underline;
+            margin-bottom: 25px;
+        }
+
+        .cuerpo-carta {
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .sello-amor {
+            position: absolute;
+            bottom: 90px;
+            left: 35px;
+            border: 3px solid var(--heart-red);
+            color: var(--heart-red);
+            padding: 5px 15px;
+            font-weight: bold;
+            transform: rotate(-15deg);
+            border-radius: 5px;
+            opacity: 0.7;
+            font-size: 1.1rem;
+        }
+
+        @keyframes aparecer { from { opacity: 0; transform: translate(-50%, -45%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+    </style>
+</head>
+<body>
+
+<div class="monitor-container">
+    <div class="ekg-screen">
+        <div style="position: absolute; top: 10px; left: 10px; font-size: 0.7rem;">MODO: DÍA DE LA ENFERMERA</div>
+        <svg width="100%" height="150" viewBox="0 0 400 200">
+            <path id="pulse-path" d="M0,100 L150,100 L160,80 L170,120 L180,100 L200,100 L210,40 L225,160 L240,100 L400,100" 
+                  fill="none" stroke="#03ff46" stroke-width="3" />
+        </svg>
+    </div>
+
+    <div class="stats-panel">
+        <span style="font-size: 0.75rem; color: #888;">PULSO (BPM)</span>
+        <span class="value" id="bpm">72</span>
+        <div class="heart-icon" id="main-heart">❤️</div>
+    </div>
+
+    <button class="btn-inject" onclick="activarProtocolo()">INYECTAR DOSIS DE AMOR</button>
+</div>
+
+<div id="receta">
+    <div class="hoja-enfermeria">
+        <div class="header-carta">
+            <span>HOSPITAL MI CORAZÓN</span>
+            <span id="fecha-actual">--/--/----</span>
+        </div>
+        
+        <h3 class="titulo-carta">REPORTE DE PACIENTE ESPECIAL</h3>
+        
+        <div class="cuerpo-carta">
+            <p><strong>Feliz Dia Amor : </strong>Para la mejor enfermera de zihua york</p>
+            <p><strong>Nota:</strong> 
+                <br>
+               Eres y te has convertido en una mujer verdaderamente muy especial desde que llegaste, se que llevamos poco tiempo hablando y que talvez esto no es lo que querias como regalo pero por el momento es lo que te puedo dar yo se que te mereces mucho mas que esto y que eres una persona muy dedicada gracias por ser tu,
+             Te Amo
+                <br><br>
+                ¡Feliz Día de la Enfermera!
+            </p>
+        </div>
+
+        <div class="sello-amor">APROBADO</div>
+        <p style="text-align: right; margin-top: 60px;"><strong>Firma:</strong><br>Tu Chaparrito</p>
+    </div>
+</div>
+
+<script>
+    function activarProtocolo() {
+        // Fecha actual
+        const fecha = new Date();
+        const opciones = { day: 'numeric', month: 'long', year: 'numeric' };
+        document.getElementById('fecha-actual').innerText = fecha.toLocaleDateString('es-ES', opciones);
+
+        // Acelerar monitor
+        const bpmElement = document.getElementById('bpm');
+        const heart = document.getElementById('main-heart');
+        const pulsePath = document.getElementById('pulse-path');
+        const receta = document.getElementById('receta');
+
+        bpmElement.innerText = "170";
+        bpmElement.style.color = "#ff4d6d";
+        heart.style.animationDuration = "0.2s";
+        pulsePath.style.animationDuration = "0.5s";
+
+        // Lanzar Fotos con Efecto
+        const fotos = ['img/foto1.jpeg', 'img/foto2.jpeg', 'img/foto3.jpeg'];
+        const backupImg = 'https://images.unsplash.com/photo-1576091160550-2173dbc999ef?q=80&w=400';
+        
+        fotos.forEach((src, index) => {
+            setTimeout(() => {
+                const img = document.createElement('img');
+                img.src = src;
+                img.className = 'falling-photo';
+                img.style.left = (12 + (index * 28)) + "vw"; 
+                img.style.animation = "fireFall 3.8s linear forwards";
+                
+                // Si la relativa falla, entra la de repuesto
+                img.onerror = function() {
+                    this.src = backupImg;
+                    console.log("No encontré " + src + ", puse una de respaldo.");
+                };
+
+                document.body.appendChild(img);
+                
+                // Las fotos se quedan hasta que terminan su animación
+                setTimeout(() => img.remove(), 4000);
+            }, index * 700);
+        });
+
+        // Mostrar Carta con estilo
+        setTimeout(() => {
+            receta.style.display = 'block';
+            receta.style.animation = "aparecer 1s ease forwards";
+        }, 4000);
+    }
+</script>
+
+</body>
+</html>
